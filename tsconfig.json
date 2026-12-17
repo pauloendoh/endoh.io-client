@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "types": ["cypress"],
     "target": "esnext",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,

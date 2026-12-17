@@ -15,10 +15,7 @@ export function useSaveTagMutation(options?: {
   return useMutation(
     (tag: TagDto) =>
       axios
-        .post<TagDto>(urls.api.relearn.tag, {
-          ...tag,
-          resources: [],
-        })
+        .post<TagDto>(urls.api.relearn.tag, tag)
         .then((res) => res.data),
     {
       onSuccess: (saved) => {

@@ -136,10 +136,7 @@ const ResourceDialog = () => {
 
       if (tagId) {
         const currentTag = sortedTags.find((t) => t.id === tagId)
-        if (currentTag) {
-          currentTag.resources = []
-          return currentTag
-        }
+        if (currentTag) return currentTag
       }
     }
     return null
@@ -205,15 +202,7 @@ const ResourceDialog = () => {
   const handleSubmit = (resource: ResourceDto, closeAfterSaving = true) => {
     setIsLoading(true)
 
-    const payload: ResourceDto = {
-      ...resource,
-      tag: {
-        ...resource.tag!,
-        resources: [],
-      },
-    }
-
-    mutate(payload, {
+    mutate(resource, {
       onSuccess: (newResource) => {
         setInitialValues({
           ...newResource,

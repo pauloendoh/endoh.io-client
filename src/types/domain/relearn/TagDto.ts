@@ -1,5 +1,3 @@
-import { ResourceDto } from "./ResourceDto"
-
 export interface TagDto {
   id: number | null
   userId: number | null
@@ -10,7 +8,7 @@ export interface TagDto {
   createdAt: string
   updatedAt: string
   lastOpenedAt: string | null
-  resources: ResourceDto[]
+  resourcesCount: number
   sortingBy: "default" | "priority"
 }
 
@@ -24,6 +22,6 @@ export const newTagDto = (): TagDto => ({
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   lastOpenedAt: null,
-  resources: [],
+  resourcesCount: 0,
   sortingBy: "default",
 })
