@@ -1,37 +1,33 @@
-import { IconButton, ListItem, ListItemText, Tooltip } from "@mui/material"
+import {
+  IconButton,
+  ListItemButton,
+  ListItemText,
+  Tooltip,
+} from "@mui/material"
 import FlexVCenter from "components/_UI/Flexboxes/FlexVCenter"
 import { useDefaultSubmitQuestion } from "hooks/questions/useDefaultSubmitQuestion"
-import { useAxios } from "hooks/utils/useAxios"
 import { useCallback, useMemo } from "react"
 import { MdShuffle } from "react-icons/md"
+import { useLocation, useNavigate } from "react-router-dom"
 import useQuestionDialogStore from "store/zustand/dialogs/useQuestionDialogStore"
 import useDocsStore from "store/zustand/domain/useDocsStore"
-import useSnackbarStore from "store/zustand/useSnackbarStore"
+import { isUnansweredQuestion } from "utils/domain/questions/questionFilters"
 import getRandomIntInclusive from "utils/math/getRandomIntInclusive"
+import { urls } from "utils/urls"
 
-interface Props {
-  test?: string
-}
+const UnansweredQuestionsListItem = () => {
+  const allNotes = useDocsStore((s) => s.questions)
 
-const UnansweredQuestionsListItem = (props: Props) => {
-  const myAxios = useAxios()
-  const [allNotes, pushOrReplaceNote] = useDocsStore((s) => [
-    s.questions,
-    s.pushOrReplaceQuestion,
-  ])
+  const openNoteDialog = useQuestionDialogStore((s) => s.openDialog)
 
-  const [openNoteDialog, closeNoteDialog] = useQuestionDialogStore((s) => [
-    s.openDialog,
-    s.onClose,
-  ])
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const isSelected = pathname === urls.pages.questions.unanswered
 
-  const setSuccessMessage = useSnackbarStore((s) => s.setSuccessMessage)
-
-  const notesWithoutAnswer = useMemo(() => {
-    return allNotes.filter(
-      (n) => n.question.trim().length > 0 && n.description.trim().length === 0
-    )
-  }, [allNotes])
+  const notesWithoutAnswer = useMemo(
+    () => allNotes.filter(isUnansweredQuestion),
+    [allNotes],
+  )
 
   const onSubmit = useDefaultSubmitQuestion()
 
@@ -45,7 +41,10 @@ const UnansweredQuestionsListItem = (props: Props) => {
   }, [notesWithoutAnswer])
 
   return (
-    <ListItem>
+    <ListItemButton
+      selected={isSelected}
+      onClick={() => navigate(urls.pages.questions.unanswered)}
+    >
       <ListItemText>
         <FlexVCenter justifyContent="space-between">
           {notesWithoutAnswer.length} unanswered questions
@@ -53,7 +52,10 @@ const UnansweredQuestionsListItem = (props: Props) => {
             <Tooltip title="Open random unanswered question">
               <IconButton
                 size="small"
-                onClick={() => openRandomUnansweredQuestion()}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  openRandomUnansweredQuestion()
+                }}
               >
                 <MdShuffle />
               </IconButton>
@@ -61,7 +63,7 @@ const UnansweredQuestionsListItem = (props: Props) => {
           )}
         </FlexVCenter>
       </ListItemText>
-    </ListItem>
+    </ListItemButton>
   )
 }
 

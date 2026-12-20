@@ -12,14 +12,20 @@ import React, { useEffect, useState } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import useQuestionDialogStore from "store/zustand/dialogs/useQuestionDialogStore"
 import useDocsStore from "store/zustand/domain/useDocsStore"
+import { QuestionListType } from "utils/domain/questions/questionFilters"
 import useSidebarStore from "../../store/zustand/useSidebarStore"
 import { DocDto } from "../../types/domain/questions/DocDto"
 import LoadingPage from "../_common/LoadingPage/LoadingPage"
 import QuestionsContent from "./QuestionsContent/QuestionsContent"
+import QuestionsListContent from "./QuestionsListContent/QuestionsListContent"
 import QuestionsSidebar from "./QuestionsSidebar/QuestionsSidebar"
 
+interface Props {
+  listType?: QuestionListType
+}
+
 // PE 3/3
-const QuestionsPage = () => {
+const QuestionsPage = (props: Props) => {
   const navigate = useNavigate()
   const docsStore = useDocsStore()
   const { deckId: paramDeckId } = useParams<{ deckId: string }>()
@@ -59,7 +65,7 @@ const QuestionsPage = () => {
 
   useEffect(() => {
     // open last opened tag
-    if (!paramDeckId && docsStore.docs?.length > 0) {
+    if (!paramDeckId && !props.listType && docsStore.docs?.length > 0) {
       const sortedByLastOpened = docsStore.docs.sort((a, b) => {
         if (a.lastOpenedAt === undefined) return -1
         if (b.lastOpenedAt === undefined) return 1
@@ -70,7 +76,7 @@ const QuestionsPage = () => {
       const docId = sortedByLastOpened[0].id
       navigate(urls.pages.questions.deckId(docId))
     }
-  }, [docsStore.docs, paramDeckId])
+  }, [docsStore.docs, paramDeckId, props.listType])
 
   const [searchParams] = useSearchParams()
   const [hasFirstChecked, setHasFirstChecked] = useState(false)
@@ -119,7 +125,11 @@ const QuestionsPage = () => {
         >
           {docsStore.HasLoadedDocs ? (
             <React.Fragment>
-              {selectedDocId && <QuestionsContent docId={selectedDocId} />}
+              {props.listType ? (
+                <QuestionsListContent listType={props.listType} />
+              ) : (
+                selectedDocId && <QuestionsContent docId={selectedDocId} />
+              )}
             </React.Fragment>
           ) : (
             <LoadingPage />

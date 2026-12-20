@@ -23,6 +23,7 @@ import {
 } from "../../../../types/domain/questions/QuestionDto"
 import { TBody, TD, THead, TR } from "../../../_UI/Table/MyTableWrappers"
 import AddManyQuestionsMenuButton from "./AddManyNotesMenuButton/AddManyQuestionsMenuButton"
+import { questionsTableSx } from "../../questionsTableSx"
 import DocTableRow from "./DocTableRow/DocTableRow"
 
 const DocTable = (props: Props) => {
@@ -93,7 +94,7 @@ const DocTable = (props: Props) => {
       <TableContainer className={classes.container} ref={tableContainerRef}>
         <Table
           stickyHeader
-          className={classes.table}
+          sx={questionsTableSx}
           aria-labelledby="tableTitle"
           size="small"
           aria-label="enhanced table"
@@ -101,15 +102,15 @@ const DocTable = (props: Props) => {
           <THead>
             <TR>
               {!isSmallScreen && (
-                <TD className={classes.th} align="center">
+                <TD align="center">
                   #
                 </TD>
               )}
-              <TD className={classes.th}>Question</TD>
-              <TD className={classes.th}>Answer</TD>
-              <TD width="0px" className={classes.th} />
+              <TD>Question</TD>
+              <TD>Answer</TD>
+              <TD width="0px" />
               {/* {!isSmallScreen && (
-                <TD align="center" className={classes.th}>
+                <TD align="center">
                   Weight
                 </TD>
               )} */}
@@ -181,16 +182,6 @@ const DocTable = (props: Props) => {
 const useStyles = makeStyles<Theme>((theme) => ({
   container: {
     maxHeight: "calc(100vh - 340px)",
-  },
-  th: {
-    background: "#232323",
-  },
-  table: {
-    minWidth: 240,
-    "& .MuiTableCell-root": {
-      padding: 8,
-      borderBottom: "1px solid rgb(255 255 255 / 0.1)",
-    },
   },
 }))
 

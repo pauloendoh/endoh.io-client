@@ -46,6 +46,8 @@ export const urls = {
     questions: {
       index: "/questions",
       deckId: (deckId: number) => `/questions/deck/${deckId}`,
+      unanswered: "/questions/unanswered",
+      toRefine: "/questions/to-refine",
     },
     user: {
       index: (username: string) => `/user/${username}`,

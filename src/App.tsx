@@ -189,6 +189,14 @@ const App = () => {
                 path="/questions/deck/:deckId"
                 element={<QuestionsPage />}
               />
+              <Route
+                path="/questions/unanswered"
+                element={<QuestionsPage listType="unanswered" />}
+              />
+              <Route
+                path="/questions/to-refine"
+                element={<QuestionsPage listType="to-refine" />}
+              />
               <Route path="/questions" element={<QuestionsPage />} />
 
               <Route path="/BigDecisions" element={<BigDecisionsPage />} />

@@ -7,6 +7,7 @@ interface IDocsStore {
   docs: DocDto[]
   questions: QuestionDto[]
   HasLoadedDocs: boolean
+  hasLoadedQuestions: boolean
 
   setDocs: (docs: DocDto[]) => void
   setQuestions: (questions: QuestionDto[]) => void
@@ -22,13 +23,14 @@ const useDocsStore = create<IDocsStore>((set, get) => ({
   docs: [],
   questions: [],
   HasLoadedDocs: false,
+  hasLoadedQuestions: false,
 
   setDocs: (docs) => {
     set({ docs, HasLoadedDocs: true })
   },
 
   setQuestions: (question) => {
-    set({ questions: question })
+    set({ questions: question, hasLoadedQuestions: true })
   },
 
   pushOrReplaceDoc: (doc) => {
