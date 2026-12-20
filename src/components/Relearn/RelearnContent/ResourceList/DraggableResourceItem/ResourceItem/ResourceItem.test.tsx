@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react"
+import { Location, useLocation } from "react-router-dom"
 import useResourceDialogStore from "store/zustand/domain/resources/useResourceDialogStore"
 import useSnackbarStore from "store/zustand/useSnackbarStore"
 import { buildResourceDto } from "types/domain/relearn/ResourceDto"
@@ -6,6 +7,13 @@ import myAxios from "utils/consts/myAxios"
 import TestWrapper from "utils/TestWrapper"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import ResourceItem from "./ResourceItem"
+
+// exposes the router's current location to the tests
+const router: { location?: Location } = {}
+function RouterSpy() {
+  router.location = useLocation()
+  return null
+}
 
 describe(`<{ResourceItem/> component`, () => {
   describe("When rating a resource via the rating tooltip", () => {
@@ -15,7 +23,7 @@ describe(`<{ResourceItem/> component`, () => {
       useSnackbarStore.getState().setSuccessMessage("")
     })
 
-    it("Should show 'Resource rated!' snackbar with an 'Open resource' link that opens the resource", async () => {
+    it("Should show 'Resource rated!' snackbar with an 'Open resource' link that opens the resource and adds ?openResourceId", async () => {
       const resource = buildResourceDto({
         id: 1,
         title: "Syncro",
@@ -27,8 +35,9 @@ describe(`<{ResourceItem/> component`, () => {
       vi.spyOn(myAxios, "get").mockResolvedValue({ data: [] })
 
       render(
-        <TestWrapper>
+        <TestWrapper initialEntries={["/resources"]}>
           <ResourceItem resource={resource} />
+          <RouterSpy />
         </TestWrapper>
       )
 
@@ -41,6 +50,9 @@ describe(`<{ResourceItem/> component`, () => {
       const opened = useResourceDialogStore.getState().initialValue
       expect(opened?.id).toBe(1)
       expect(opened?.rating).toBe(5)
+      expect(
+        new URLSearchParams(router.location?.search).get("openResourceId")
+      ).toBe("1")
     })
 
     it("Should show 'Rating removed!' without link when removing the rating", async () => {

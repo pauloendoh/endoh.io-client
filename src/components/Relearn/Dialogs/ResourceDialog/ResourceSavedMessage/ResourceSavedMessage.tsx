@@ -2,9 +2,9 @@ import { Link as RouterLink } from "react-router-dom"
 
 import { Link, Typography } from "@mui/material"
 import useRelearnStore from "store/zustand/domain/resources/useRelearnStore"
-import useResourceDialogStore from "store/zustand/domain/resources/useResourceDialogStore"
 import { ResourceDto } from "types/domain/relearn/ResourceDto"
 import { urls } from "utils/urls"
+import { useOpenResourceDialogWithUrl } from "../useOpenResourceDialogWithUrl/useOpenResourceDialogWithUrl"
 
 type Props = {
   resource: ResourceDto
@@ -13,7 +13,7 @@ type Props = {
 }
 
 const ResourceSavedMessage = ({ title = "Resource saved!", ...props }: Props) => {
-  const { setInitialValue: setEditingResource } = useResourceDialogStore()
+  const openResourceDialog = useOpenResourceDialogWithUrl()
   const { currentTagId } = useRelearnStore()
 
   return (
@@ -21,7 +21,7 @@ const ResourceSavedMessage = ({ title = "Resource saved!", ...props }: Props) =>
       {title} Open{" "}
       <Link
         onClick={() => {
-          setEditingResource(props.resource)
+          openResourceDialog(props.resource)
         }}
         color="inherit"
         sx={{
