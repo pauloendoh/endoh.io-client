@@ -8,15 +8,17 @@ import { urls } from "utils/urls"
 
 type Props = {
   resource: ResourceDto
+  // eg: "Resource rated!"
+  title?: string
 }
 
-const ResourceSavedMessage = (props: Props) => {
+const ResourceSavedMessage = ({ title = "Resource saved!", ...props }: Props) => {
   const { setInitialValue: setEditingResource } = useResourceDialogStore()
   const { currentTagId } = useRelearnStore()
 
   return (
     <Typography>
-      Resource saved! Open{" "}
+      {title} Open{" "}
       <Link
         onClick={() => {
           setEditingResource(props.resource)
@@ -38,12 +40,6 @@ const ResourceSavedMessage = (props: Props) => {
               component={RouterLink}
               color="inherit"
               to={urls.pages.resources.tagId(props.resource.tag!.id!)}
-              onClick={() => {
-                console.log({
-                  currentTagId,
-                  tagId: props.resource.tag?.id,
-                })
-              }}
             >
               tag
             </Link>

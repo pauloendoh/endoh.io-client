@@ -14,6 +14,7 @@ import useResourceDialogStore from "store/zustand/domain/resources/useResourceDi
 import useSnackbarStore from "store/zustand/useSnackbarStore"
 import Icons from "utils/styles/Icons"
 import { urls } from "utils/urls"
+import ResourceSavedMessage from "../../../../Dialogs/ResourceDialog/ResourceSavedMessage/ResourceSavedMessage"
 import {
   OPEN_RESOURCE_ID_PARAM,
   openedResourceDialogState,
@@ -65,19 +66,20 @@ function ResourceItem(props: Props) {
   const axios = useAxios()
 
   const [isSaving, setIsSaving] = useState(false)
-  const { mutate } = useSaveResourceMutation()
+  // the message is set by the hook, so it shows even if this item unmounts after saving
+  const { mutate } = useSaveResourceMutation({
+    getSuccessMessage: (newResource) =>
+      newResource.rating ? (
+        <ResourceSavedMessage resource={newResource} title="Resource rated!" />
+      ) : (
+        "Rating removed!"
+      ),
+  })
   const handleSaveRating = (rating: number | null) => {
     const resource = { ...props.resource, rating } as ResourceDto
 
     setIsSaving(true)
     mutate(resource, {
-      onSuccess: () => {
-        if (resource.rating) {
-          setSuccessMessage("Resource rated!")
-        } else {
-          setSuccessMessage("Rating removed!")
-        }
-      },
       onSettled: () => {
         setIsSaving(false)
       },

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
 import { AxiosError } from "axios"
 import ResourceSavedMessage from "components/Relearn/Dialogs/ResourceDialog/ResourceSavedMessage/ResourceSavedMessage"
+import { ReactNode } from "react"
 import useRelearnStore from "store/zustand/domain/resources/useRelearnStore"
 import useSnackbarStore from "store/zustand/useSnackbarStore"
 import { ResourceDto } from "types/domain/relearn/ResourceDto"
@@ -10,6 +11,8 @@ import { urls } from "utils/urls"
 
 export const useSaveResourceMutation = (options?: {
   afterSuccess?: (newResource: ResourceDto) => void
+  // replaces the default "Resource saved! Open resource" snackbar message
+  getSuccessMessage?: (newResource: ResourceDto) => ReactNode
 }) => {
   const { setSuccessMessage, setErrorMessage } = useSnackbarStore()
 
@@ -25,7 +28,13 @@ export const useSaveResourceMutation = (options?: {
       onSuccess: async (newResource) => {
         pushOrReplaceResource(newResource)
 
-        setSuccessMessage(<ResourceSavedMessage resource={newResource} />)
+        setSuccessMessage(
+          options?.getSuccessMessage ? (
+            options.getSuccessMessage(newResource)
+          ) : (
+            <ResourceSavedMessage resource={newResource} />
+          )
+        )
 
         myAxios.get<TagDto[]>(urls.api.relearn.tag).then((res) => {
           setTags(res.data)
