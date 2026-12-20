@@ -6,14 +6,13 @@ import {
   DialogContent,
   DialogTitle,
   FormControlLabel,
-  Theme,
   Tooltip,
-  useMediaQuery,
 } from "@mui/material"
 import Flex from "components/_UI/Flexboxes/Flex"
 import FlexVCenter from "components/_UI/Flexboxes/FlexVCenter"
 import FlexVCenterBetween from "components/_UI/Flexboxes/FlexVCenterBetween"
 import useConfirmTabClose from "hooks/utils/useConfirmTabClose"
+import { useMyMediaQuery } from "hooks/utils/useMyMediaQuery"
 import { useEffect } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { MdInfo } from "react-icons/md"
@@ -45,9 +44,7 @@ const QuestionDialog = () => {
   })
 
   const closeSidebar = useSidebarStore((s) => s.closeSidebar)
-  const isSmallScreen = useMediaQuery<Theme>((theme) =>
-    theme.breakpoints.down("sm")
-  )
+  const { isMobile } = useMyMediaQuery()
 
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -63,7 +60,7 @@ const QuestionDialog = () => {
       }
     }
 
-    if (isOpen && isSmallScreen) closeSidebar()
+    if (isOpen && isMobile) closeSidebar()
   }, [isOpen])
 
   useConfirmTabClose(isOpen && formState.isDirty)
@@ -102,14 +99,44 @@ const QuestionDialog = () => {
       open={isOpen}
       fullWidth
       maxWidth="xs"
+      fullScreen={isMobile}
       aria-labelledby="note-dialog"
     >
-      <Box pb={1} px={1}>
-        <form onSubmit={handleSubmit(onSubmit)}>
+      <Box
+        pb={1}
+        px={1}
+        sx={
+          isMobile
+            ? {
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                // keeps the bottom buttons above the iPhone home indicator
+                pb: "max(8px, env(safe-area-inset-bottom))",
+              }
+            : undefined
+        }
+      >
+        <Box
+          component="form"
+          onSubmit={handleSubmit(onSubmit)}
+          sx={
+            isMobile
+              ? {
+                  display: "flex",
+                  flexDirection: "column",
+                  flex: 1,
+                  minHeight: 0,
+                }
+              : undefined
+          }
+        >
           <DialogTitle id="note-dialog-title">
             {watch("id") ? "Edit Question" : "New Question"}
           </DialogTitle>
-          <DialogContent>
+          <DialogContent
+            sx={isMobile ? { flex: 1, overflowY: "auto" } : undefined}
+          >
             <Box>
               <Controller
                 control={control}
@@ -268,7 +295,7 @@ const QuestionDialog = () => {
               )}
             </FlexVCenterBetween>
           </DialogTitle>
-        </form>
+        </Box>
       </Box>
     </Dialog>
   )
