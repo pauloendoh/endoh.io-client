@@ -19,14 +19,13 @@ import TagIcon from "components/_UI/Icon/TagIcon"
 import Txt from "components/_UI/Text/Txt"
 import { FormikErrors, useFormik } from "formik"
 import { useSaveResourceMutation } from "hooks/relearn/useSaveResourceMutation"
-import useMyQueryParams from "hooks/utils/react-router/useQueryParams"
 import { useAxios } from "hooks/utils/useAxios"
 import useConfirmTabClose from "hooks/utils/useConfirmTabClose"
 import { useMyMediaQuery } from "hooks/utils/useMyMediaQuery"
 import { DateTime } from "luxon"
 import { useEffect, useMemo, useState } from "react"
 import { MdClose, MdSave } from "react-icons/md"
-import { useLocation, useNavigate } from "react-router-dom"
+import { useLocation } from "react-router-dom"
 import useRelearnStore from "store/zustand/domain/resources/useRelearnStore"
 import useResourceDialogStore from "store/zustand/domain/resources/useResourceDialogStore"
 import useConfirmDialogStore from "store/zustand/useConfirmDialogStore"
@@ -44,25 +43,17 @@ import MyTextField from "../../../_UI/MyInputs/MyTextField"
 import RatingButton from "../../../_common/RatingButton/RatingButton"
 import ResourceDialogMoreMenu from "./ResourceDialogMoreMenu/ResourceDialogMoreMenu"
 import { useFetchLinkPreview } from "./useFetchLinkPreview/useFetchLinkPreview"
+import { useSyncResourceDialogWithUrl } from "./useSyncResourceDialogWithUrl/useSyncResourceDialogWithUrl"
 
 const ResourceDialog = () => {
-  const { resources, tags, removeResource } = useRelearnStore()
+  const { tags, removeResource } = useRelearnStore()
 
-  const { initialValue, setInitialValue, checkUrlOnOpen } =
-    useResourceDialogStore()
+  const { initialValue, checkUrlOnOpen } = useResourceDialogStore()
 
   const axios = useAxios()
-  const navigate = useNavigate()
   const location = useLocation()
   const { openConfirmDialog } = useConfirmDialogStore()
   const { setSuccessMessage } = useSnackbarStore()
-  const queryParams = useMyQueryParams()
-
-  const openResourceId = useMemo(
-    () => Number(queryParams.get("openResourceId")) || undefined,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [queryParams.get("openResourceId")]
-  )
 
   const sortedTags = useMemo(
     () =>
@@ -78,32 +69,6 @@ const ResourceDialog = () => {
     // had to add editingResource because tags were not sorted properly when refreshing page
     [tags, initialValue]
   )
-
-  const clearOpenResourceId = () => {
-    queryParams.delete("openResourceId")
-    navigate(`${location.pathname}?${queryParams.toString()}`)
-  }
-
-  // Testing ?openResourceId -> should open a resource dialog
-  useEffect(() => {
-    if (!openResourceId) {
-      clearOpenResourceId()
-      return
-    }
-
-    if (resources?.length === 0) return
-
-    const resource = resources.find((r) => r.id === openResourceId)
-    if (resource) {
-      setInitialValue(resource)
-
-      return
-    }
-
-    clearOpenResourceId()
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openResourceId, resources])
 
   useEffect(() => {
     if (initialValue) {
@@ -172,6 +137,12 @@ const ResourceDialog = () => {
     },
   })
 
+  const { closeAndClearParam: closeAndClearQueryParam } =
+    useSyncResourceDialogWithUrl({
+      isDirty: dirty,
+      onBackWhileDirty: () => confirmClose(true),
+    })
+
   const isDisabled = useMemo(
     () => !dirty || !initialValue,
     [dirty, initialValue]
@@ -188,11 +159,6 @@ const ResourceDialog = () => {
     } else {
       closeAndClearQueryParam()
     }
-  }
-
-  const closeAndClearQueryParam = () => {
-    clearOpenResourceId()
-    setInitialValue(null)
   }
 
   const [isLoading, setIsLoading] = useState(false)

@@ -13,13 +13,14 @@ import { useAxios } from "hooks/utils/useAxios"
 import React, { useMemo } from "react"
 import { IoMdMove } from "react-icons/io"
 import { MdVerticalAlignBottom, MdVerticalAlignTop } from "react-icons/md"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import useRelearnStore from "store/zustand/domain/resources/useRelearnStore"
 import useResourceDialogStore from "store/zustand/domain/resources/useResourceDialogStore"
 import useConfirmDialogStore from "store/zustand/useConfirmDialogStore"
 import { useNumberDialogStore } from "store/zustand/useNumberDialogStore"
 import useSnackbarStore from "store/zustand/useSnackbarStore"
 import { urls } from "utils/urls"
+import { openedResourceDialogState } from "../../../../Dialogs/ResourceDialog/useSyncResourceDialogWithUrl/useSyncResourceDialogWithUrl"
 import { ResourceDto } from "../../../../../../types/domain/relearn/ResourceDto"
 
 type Props = {
@@ -42,6 +43,8 @@ function ResourceMoreIcon(props: Props) {
   } = useRelearnStore()
 
   const { setInitialValue: setEditingResource } = useResourceDialogStore()
+
+  const location = useLocation()
 
   // Anchor when you click 'More' icon
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null)
@@ -175,8 +178,10 @@ function ResourceMoreIcon(props: Props) {
           component={Link}
           to={urls.pages.openResourceId(
             props.resource.id!,
-            urls.pages.resources.tagId(props.resource.tag?.id!)
+            location.pathname,
+            location.search
           )}
+          state={openedResourceDialogState}
           onClick={(e) => {
             handleCloseMore()
             setEditingResource(props.resource)

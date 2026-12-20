@@ -8,11 +8,16 @@ import useHover from "hooks/utils/useHover"
 import { useMyMediaQuery } from "hooks/utils/useMyMediaQuery"
 import { DateTime } from "luxon"
 import { useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import useRelearnStore from "store/zustand/domain/resources/useRelearnStore"
 import useResourceDialogStore from "store/zustand/domain/resources/useResourceDialogStore"
 import useSnackbarStore from "store/zustand/useSnackbarStore"
 import Icons from "utils/styles/Icons"
 import { urls } from "utils/urls"
+import {
+  OPEN_RESOURCE_ID_PARAM,
+  openedResourceDialogState,
+} from "../../../../Dialogs/ResourceDialog/useSyncResourceDialogWithUrl/useSyncResourceDialogWithUrl"
 import { ResourceDto } from "../../../../../../types/domain/relearn/ResourceDto"
 import Txt from "../../../../../_UI/Text/Txt"
 import RatingButton from "../../../../../_common/RatingButton/RatingButton"
@@ -32,13 +37,30 @@ interface Props {
 
 function ResourceItem(props: Props) {
   const { setSuccessMessage } = useSnackbarStore()
-  const { handleMouseEnter, handleMouseLeave, isHovering } = useHover()
+  const { handleMouseEnter, handleMouseLeave } = useHover()
 
   const { isMobile } = useMyMediaQuery()
 
   const { setResources } = useRelearnStore()
 
   const { setInitialValue: setEditingResource } = useResourceDialogStore()
+
+  const [, setSearchParams] = useSearchParams()
+
+  // adds ?openResourceId to the URL, so the dialog can be closed/reopened with browser back/forward
+  const openResourceDialogWithUrl = () => {
+    setEditingResource(props.resource)
+
+    if (!props.resource.id) return
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current)
+        params.set(OPEN_RESOURCE_ID_PARAM, String(props.resource.id))
+        return params
+      },
+      { state: openedResourceDialogState }
+    )
+  }
 
   const axios = useAxios()
 
@@ -92,7 +114,7 @@ function ResourceItem(props: Props) {
       onClick={(e) => {
         if (e.altKey) {
           e.preventDefault() // avoids downloading URL by accident
-          setEditingResource(props.resource)
+          openResourceDialogWithUrl()
         }
       }}
       onMouseEnter={handleMouseEnter}

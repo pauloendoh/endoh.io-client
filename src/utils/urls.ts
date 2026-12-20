@@ -4,8 +4,12 @@ export const urls = {
   pages: {
     index: "/",
     monerateIndex: "/monerate",
-    openResourceId: (resourceId: number, pathname?: string) =>
-      `${pathname}?openResourceId=${resourceId}`,
+    // keeps the other query params of `search`, if passed
+    openResourceId: (resourceId: number, pathname?: string, search = "") => {
+      const params = new URLSearchParams(search)
+      params.set("openResourceId", String(resourceId))
+      return `${pathname}?${params.toString()}`
+    },
     monerate: {
       index: "/monerate",
       similarExpenses: "/monerate/similar-expenses",
