@@ -8,7 +8,7 @@ import Txt from "components/_UI/Text/Txt"
 import useSaveFolderMutation from "hooks/react-query/folders/useSaveFolderMutation"
 import { queryKeys } from "hooks/react-query/queryKeys"
 import { useAxios } from "hooks/utils/useAxios"
-import { useMemo, useRef, useState } from "react"
+import { type MouseEvent, useMemo, useRef, useState } from "react"
 import { useDrag, useDrop } from "react-dnd"
 import useDocsStore from "store/zustand/domain/useDocsStore"
 import useFlashnotesStore from "store/zustand/domain/useFlashnotesStore"
@@ -120,7 +120,7 @@ function FolderTreeItem({ folder }: Props) {
         },
       }}
       nodeId={`folder-${folder.id}`}
-      onClick={(e) => {
+      onClick={(e: MouseEvent) => {
         e.preventDefault()
 
         if (folder.docs.length > 0 || folder.subfolders.length > 0)

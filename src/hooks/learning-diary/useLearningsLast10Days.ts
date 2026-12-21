@@ -21,7 +21,11 @@ const useLearningsLast10Days = () => {
   );
 
   const learningsLast10Days = useMemo(
-    () => learnings.filter((l) => last10Days.includes(toISODate(l.datetime))),
+    () =>
+      learnings.filter((l) => {
+        const isoDate = toISODate(l.datetime);
+        return isoDate !== null && last10Days.includes(isoDate);
+      }),
     [last10Days, learnings]
   );
 

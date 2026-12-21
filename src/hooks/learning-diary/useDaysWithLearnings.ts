@@ -8,14 +8,16 @@ const useDaysWithLearnings = () => {
 
   const days = useMemo(() => {
     const learnings = data?.learnings || [];
+    const today = DateTime.now().toISODate();
 
-    const days = learnings.reduce(
+    const days = learnings.reduce<string[]>(
       (result, learning) => {
+        // toISODate() returns null for invalid dates
         const isoDate = DateTime.fromISO(learning.datetime).toISODate();
-        if (!result.includes(isoDate)) return [...result, isoDate];
+        if (isoDate && !result.includes(isoDate)) return [...result, isoDate];
         return result;
       },
-      [DateTime.now().toISODate()]
+      today ? [today] : []
     );
     return days.sort();
   }, [data]);

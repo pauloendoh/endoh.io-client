@@ -6,7 +6,7 @@ import FlexVCenter from "components/_UI/Flexboxes/FlexVCenter"
 import Txt from "components/_UI/Text/Txt"
 import { useFoldersQuery } from "hooks/react-query/folders/useFoldersQuery"
 import useSaveFolderMutation from "hooks/react-query/folders/useSaveFolderMutation"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react"
 import { useDrop } from "react-dnd"
 import { RiFileAddFill } from "react-icons/ri"
 import { useNavigate, useParams } from "react-router-dom"
@@ -110,7 +110,7 @@ export default function DocsFolderSystem() {
       >
         <TreeItem
           nodeId="root"
-          onClick={(e) => {
+          onClick={(e: MouseEvent) => {
             e.preventDefault()
             toggleNode("root")
           }}

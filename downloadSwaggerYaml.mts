@@ -17,6 +17,11 @@ export async function downloadSwaggerYaml() {
       throw error
     })
 
+  // don't overwrite swagger.yaml (and wipe the generated client) with an empty/non-OpenAPI response
+  if (typeof data !== "string" || !data.includes("openapi")) {
+    throw new Error(`${apiUrl}swagger.yaml did not return an OpenAPI document`)
+  }
+
   const outputPath = "./swagger.yaml"
 
   fs.writeFileSync(outputPath, data)

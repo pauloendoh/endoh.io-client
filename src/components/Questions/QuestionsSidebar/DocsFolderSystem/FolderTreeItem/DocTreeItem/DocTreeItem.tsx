@@ -4,7 +4,7 @@ import Flex from "components/_UI/Flexboxes/Flex"
 import FlexVCenter from "components/_UI/Flexboxes/FlexVCenter"
 import Txt from "components/_UI/Text/Txt"
 import useSaveDocLastOpenedAt from "hooks/react-query/questions/useSaveDocLastOpenedAt"
-import { useRef } from "react"
+import { type MouseEvent, useRef } from "react"
 import { useDrag } from "react-dnd"
 import { MdInsertDriveFile } from "react-icons/md"
 import { Link } from "react-router-dom"
@@ -31,7 +31,7 @@ export default function DocTreeItem({ doc }: Props) {
     collect: (monitor) => ({}),
   })
 
-  const htmlDragDocRef = useRef<HTMLDivElement>()
+  const htmlDragDocRef = useRef<HTMLDivElement>(null)
   dragDocRef(htmlDragDocRef)
 
   const { mutate: submitSaveDocLastOpenedAt } = useSaveDocLastOpenedAt()
@@ -40,7 +40,7 @@ export default function DocTreeItem({ doc }: Props) {
     <TreeItem
       ref={htmlDragDocRef}
       nodeId={`doc-${doc.id}`}
-      onClick={(e) => {
+      onClick={(e: MouseEvent) => {
         e.preventDefault()
         setSelectedDoc(doc)
         submitSaveDocLastOpenedAt(doc.id)

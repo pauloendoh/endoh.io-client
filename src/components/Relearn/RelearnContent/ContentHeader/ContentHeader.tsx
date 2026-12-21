@@ -84,7 +84,7 @@ function ContentHeader(props: Props) {
   }))
   dropRef(rootRef)
 
-  const [scrollInterval, setScrollInterval] = useState<NodeJS.Timer | null>(
+  const [scrollInterval, setScrollInterval] = useState<ReturnType<typeof setInterval> | null>(
     null
   )
 
