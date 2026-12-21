@@ -30,7 +30,7 @@ Relearn is a platform for self-learners. Here, you can find:
 
 ## Development
 
-Tooling: [pnpm](https://pnpm.io) (package manager), [bun](https://bun.sh) (script runner for Vite) and TypeScript 7 (native `tsc`).
+Tooling: [pnpm](https://pnpm.io) (package manager), Vite and TypeScript 7 (native `tsc`).
 
 ```bash
 pnpm install
