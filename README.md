@@ -27,3 +27,15 @@ Relearn is a platform for self-learners. Here, you can find:
 ### Test yourself with your flashcards
 
 ![image](https://user-images.githubusercontent.com/17272651/121969874-9ae6f280-cd4b-11eb-89f3-a1b065cccd68.png)
+
+## Development
+
+Tooling: [pnpm](https://pnpm.io) (package manager), [bun](https://bun.sh) (script runner for Vite) and TypeScript 7 (native `tsc`).
+
+```bash
+pnpm install
+pnpm dev          # vite dev server on http://localhost:8000
+pnpm typecheck    # tsc --noEmit
+pnpm test:once    # vitest
+pnpm build        # production build into ./dist
+```

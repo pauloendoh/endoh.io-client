@@ -1,8 +1,6 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-#npm run test --bail --findRelatedTests
-
-echo "[HUSKY] npx tsc"
-npx tsc
-# npm run test:once
+echo "[HUSKY] tsc --noEmit (TypeScript 7)"
+pnpm typecheck
+# pnpm test:once
